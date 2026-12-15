@@ -278,7 +278,18 @@ footer a:hover{color:var(--lime)}
 .creds svg{width:40px;height:40px;padding:9px;border-radius:10px;background:#fff;color:var(--leaf);border:1px solid var(--line);flex:none}
 .creds b{display:block;font-size:.95rem;color:var(--forest);line-height:1.3}
 .creds small{color:var(--muted);font-size:.82rem}
-@media (max-width:1020px){.founder{grid-template-columns:1fr;gap:30px}.f-photo{max-width:420px}}
+.f-exp{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:30px}
+.f-exp h3{font-size:1.5rem;color:var(--forest);margin:8px 0 18px}
+.exp{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.exp li{position:relative;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--cream);display:flex;flex-direction:column;gap:6px}
+.exp li::before{content:"";position:absolute;left:20px;top:0;width:36px;height:3px;border-radius:0 0 3px 3px;background:var(--leaf)}
+.exp .org{font-family:var(--display);font-weight:800;color:var(--forest);font-size:1.05rem;line-height:1.25}
+.exp .loc{display:flex;gap:5px;align-items:center;font-size:.8rem;color:var(--muted)}
+.exp .loc svg{width:13px;height:13px;color:var(--leaf)}
+.exp .role{font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--leaf);margin-top:4px}
+.exp p{font-size:.9rem;color:var(--muted)}
+@media (max-width:1020px){.founder{grid-template-columns:1fr;gap:30px}.f-photo{max-width:420px}.exp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.exp{grid-template-columns:1fr}}
 @media (max-width:620px){.founder{padding:20px}.creds{grid-template-columns:1fr}}
 
 /* reveal */
@@ -700,7 +711,7 @@ footer a:hover{color:var(--lime)}
       <div class="f-body">
         <span class="eyebrow">Meet the founder</span>
         <h2>The person behind Farm to Firm.</h2>
-        <p>Anamika Enterprise is led by its founder, <b style="color:var(--forest)">Mr. Sushant Bhise</b>. His background spans agriculture, hydroponics, digital marketing, media and government procurement, which is why our farm, brand and business services sit under one roof, with one accountable team from first consultation to after-service.</p>
+        <p>Anamika Enterprise is led by its founder, <b style="color:var(--forest)">Mr. Sushant Bhise</b>. He brings hands-on farm experience in Nagpur, Panchgani and Kumbhargav, plus a background in hydroponics, digital marketing, media and government procurement, which is why our farm, brand and business services sit under one roof, with one accountable team from first consultation to after-service.</p>
         <div class="m-sub" style="margin-top:26px">Qualifications &amp; certifications</div>
         <ul class="creds">
           <li><svg><use href="#i-leaf"/></svg><div><b>Diploma in Agriculture</b><small>Agri consulting</small></div></li>
@@ -713,6 +724,16 @@ footer a:hover{color:var(--lime)}
           <a href="https://wa.me/917020405129?text=Hello%20Sushant%20ji%2C%20I%27d%20like%20to%20discuss%20a%20requirement." target="_blank" rel="noopener" class="btn btn-lime"><svg><use href="#i-wa"/></svg> Talk to Sushant</a>
           <a href="tel:+917020405129" class="btn btn-ghost"><svg><use href="#i-phone"/></svg> +91 70204 05129</a>
         </div>
+      </div>
+      <div class="f-exp">
+        <div class="m-sub">Field experience</div>
+        <h3>Hands-on, from growing to selling.</h3>
+        <ul class="exp">
+          <li><span class="org">Bhakti Farms</span><span class="loc"><svg><use href="#i-pin"/></svg>Nagpur</span><span class="role">Farm Supervisor</span><p>Managed all farm operations, from growing to selling.</p></li>
+          <li><span class="org">Organic Mandi (D.P. Jain)</span><span class="loc"><svg><use href="#i-pin"/></svg>Nagpur</span><span class="role">Farm Supervisor</span><p>Ran organic-based farming, right from growing to selling.</p></li>
+          <li><span class="org">Ravine Hotel Farms</span><span class="loc"><svg><use href="#i-pin"/></svg>Panchgani</span><span class="role">Hydroponic &amp; open field</span><p>Worked on both hydroponic and open-field cultivation.</p></li>
+          <li><span class="org">Vijay Farmer</span><span class="loc"><svg><use href="#i-pin"/></svg>Kumbhargav</span><span class="role">Farmer training</span><p>Taught farmers chilli and leafy-vegetable growing techniques.</p></li>
+        </ul>
       </div>
     </div>
   </div>
@@ -925,7 +946,8 @@ $('#qform').addEventListener('submit',async e=>{
       body:JSON.stringify({access_key:W3F_KEY,subject:`New website enquiry: ${d.services}`,from_name:'Anamika Enterprise Website',
         replyto:d.email||undefined,name:d.name,phone:d.phone,email:d.email,customer_type:d.who,location:d.city,services:d.services,message:d.msg||'-'})});
     const j=await res.json(); if(!j.success) throw new Error(j.message||'failed');
-    showMsg(`✅ Thank you, ${esc(d.name)}! Your enquiry has been sent. We will contact you soon.`,true);
+    const waTxt=encodeURIComponent(`Hello Anamika Enterprise, I am ${d.name} (${d.phone}). I just sent an enquiry on your website for: ${d.services}.`);
+    showMsg(`✅ Thank you, ${esc(d.name)}! Your enquiry has been sent. We will contact you soon.<br><a href="https://wa.me/${PHONE}?text=${waTxt}" target="_blank" rel="noopener" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:9px 14px;border-radius:10px;background:#1fa855;color:#fff;font-weight:600">Also get updates on WhatsApp →</a>`,true);
     $('#qform').reset(); document.querySelectorAll('#chips input').forEach(c=>c.checked=false);
   }catch(err){
     showMsg(`Sorry, we couldn't send that just now. Please reach us on ${fallback}.`,false);
