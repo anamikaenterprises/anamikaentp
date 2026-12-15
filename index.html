@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://anamikaenterprise.co.in/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Anamika Enterprise","description":"Farm to Firm Solutions: agriculture consulting, digital marketing, IT installation, AI web & mobile apps, GeM tender filing.","telephone":"+917020405129","email":"info@anamikaenterprise.co.in","url":"https://anamikaenterprise.co.in/","logo":"https://anamikaenterprise.co.in/logo.png","image":"https://anamikaenterprise.co.in/og-image.png","address":{"@type":"PostalAddress","streetAddress":"Shramsafalya, Janaimalai Road, Chandanagar","addressLocality":"Satara","postalCode":"415004","addressRegion":"Maharashtra","addressCountry":"IN"},"openingHours":"Mo-Sa 10:00-19:00","founder":{"@type":"Person","name":"Sushant Bhise","jobTitle":"Founder","image":"https://anamikaenterprise.co.in/founder-sushant-bhise.jpg"}}
 </script>
@@ -59,6 +59,14 @@ h1,h2,h3{font-family:var(--display);line-height:1.05;letter-spacing:-.025em}
 .btn-ghost:hover{border-color:var(--ink)}
 .btn-dark{background:var(--forest);color:#fff}
 .btn svg{width:18px;height:18px}
+
+/* language */
+html[lang=mr] body,html[lang=hi] body,html[lang=mr] h1,html[lang=mr] h2,html[lang=mr] h3,html[lang=mr] h4,html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] h3,html[lang=hi] h4,html[lang=mr] .btn,html[lang=hi] .btn{font-family:'Mukta',var(--body)}
+html[lang=mr] h1,html[lang=mr] h2,html[lang=mr] h3,html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] h3{line-height:1.22;letter-spacing:0}
+html[lang=mr] .eyebrow,html[lang=hi] .eyebrow,html[lang=mr] .m-sub,html[lang=hi] .m-sub{letter-spacing:.04em}
+.lang-sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:.9rem;font-weight:600;color:var(--forest);background:#eef2f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230e2233' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);border-radius:10px;padding:10px 32px 10px 14px;cursor:pointer;min-height:44px}
+.lang-sel:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.nav-right{display:flex;align-items:center;gap:10px}
 
 /* TOPBAR + NAV */
 .topbar{background:var(--forest);color:rgba(255,255,255,.78);font-size:.84rem}
@@ -484,7 +492,12 @@ footer a:hover{color:var(--lime)}
       <a href="#faq">FAQ</a>
       <a href="#quote" class="btn btn-lime">Get Free Quote</a>
     </nav>
+    <div class="nav-right">
+    <select class="lang-sel" aria-label="Language / भाषा" data-noi18n>
+      <option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="other">🌐 Other…</option>
+    </select>
     <button class="burger" id="burger" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    </div>
   </div>
 </header>
 
@@ -761,7 +774,7 @@ footer a:hover{color:var(--lime)}
       <aside class="q-side">
         <span class="eyebrow">Free consultation</span>
         <h2>Tell us what you need.</h2>
-        <p>Select services, add a line about your requirement, and send it straight to us on WhatsApp or email.</p>
+        <p>Select services, add a line about your requirement, and send it straight to our inbox.</p>
         <div class="contact-list">
           <a href="tel:+917020405129"><svg><use href="#i-phone"/></svg><div><small>Call</small>+91 70204 05129</div></a>
           <a href="mailto:info@anamikaenterprise.co.in"><svg><use href="#i-mail"/></svg><div><small>Email</small>info@anamikaenterprise.co.in</div></a>
@@ -780,7 +793,7 @@ footer a:hover{color:var(--lime)}
         </div>
         <div class="row">
           <div class="field"><label class="lbl" for="who">I am a</label>
-            <select id="who"><option>Farmer</option><option>Retail shop</option><option>Manufacturer</option><option>School</option><option>Office</option><option>Contractor</option><option>Home owner</option><option>Other</option></select></div>
+            <select id="who"><option value="Farmer">Farmer</option><option value="Retail shop">Retail shop</option><option value="Manufacturer">Manufacturer</option><option value="School">School</option><option value="Office">Office</option><option value="Contractor">Contractor</option><option value="Home owner">Home owner</option><option value="Other">Other</option></select></div>
           <div class="field"><label class="lbl" for="city">Town / village</label><input id="city" placeholder="e.g. Satara, Karad, Wai"></div>
         </div>
         <div class="field"><label class="lbl" for="email">Email <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="email" type="email" autocomplete="email" placeholder="So we can reply by email"><div class="err">Please enter a valid email or leave it blank.</div></div>
@@ -947,14 +960,15 @@ $('#qform').addEventListener('submit',async e=>{
         replyto:d.email||undefined,name:d.name,phone:d.phone,email:d.email,customer_type:d.who,location:d.city,services:d.services,message:d.msg||'-'})});
     const j=await res.json(); if(!j.success) throw new Error(j.message||'failed');
     const waTxt=encodeURIComponent(`Hello Anamika Enterprise, I am ${d.name} (${d.phone}). I just sent an enquiry on your website for: ${d.services}.`);
-    showMsg(`✅ Thank you, ${esc(d.name)}! Your enquiry has been sent. We will contact you soon.<br><a href="https://wa.me/${PHONE}?text=${waTxt}" target="_blank" rel="noopener" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:9px 14px;border-radius:10px;background:#1fa855;color:#fff;font-weight:600">Also get updates on WhatsApp →</a>`,true);
+    showMsg(`${(window.aeT&&aeT('MSG_OK',{n:esc(d.name)}))||`✅ Thank you, ${esc(d.name)}! Your enquiry has been sent. We will contact you soon.`}<br><a href="https://wa.me/${PHONE}?text=${waTxt}" target="_blank" rel="noopener" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px;padding:9px 14px;border-radius:10px;background:#1fa855;color:#fff;font-weight:600">Also get updates on WhatsApp →</a>`,true);
     $('#qform').reset(); document.querySelectorAll('#chips input').forEach(c=>c.checked=false);
   }catch(err){
-    showMsg(`Sorry, we couldn't send that just now. Please reach us on ${fallback}.`,false);
+    showMsg((window.aeT&&aeT('MSG_FAIL',{f:fallback}))||`Sorry, we couldn't send that just now. Please reach us on ${fallback}.`,false);
   }finally{btn.disabled=false;btn.innerHTML=label}
 });
 ['name','phone','email'].forEach(id=>$('#'+id).addEventListener('input',e=>e.target.parentElement.classList.remove('bad')));
 
+window.toast=toast;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600)}
 
 // open now (IST)
@@ -984,5 +998,6 @@ const io=new IntersectionObserver(es=>es.forEach((e)=>{if(e.isIntersecting){e.ta
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%7)*60+'ms';io.observe(el)});
 $('#yr').textContent=new Date().getFullYear();
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>
