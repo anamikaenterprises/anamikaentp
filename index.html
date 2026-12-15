@@ -744,7 +744,7 @@ footer a:hover{color:var(--lime)}
         <div class="contact-list">
           <a href="tel:+917020405129"><svg><use href="#i-phone"/></svg><div><small>Call</small>+91 70204 05129</div></a>
           <a href="mailto:info@anamikaenterprise.co.in"><svg><use href="#i-mail"/></svg><div><small>Email</small>info@anamikaenterprise.co.in</div></a>
-          <a href="https://maps.google.com/?q=Chandanagar,+Satara+415004" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg><div><small>Visit</small>Shramsafalya, Janaimalai Road, Chandanagar, Satara 415004</div></a>
+          <a href="https://maps.app.goo.gl/ujZcQjiC1DFS1fNd9" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg><div><small>Visit</small>Shramsafalya, Janaimalai Road, Chandanagar, Satara 415004</div></a>
           <div><svg><use href="#i-clock"/></svg><div><small>Hours</small>Mon–Sat · 10:00 am – 7:00 pm <span id="openNow"></span></div></div>
         </div>
       </aside>
@@ -762,12 +762,15 @@ footer a:hover{color:var(--lime)}
             <select id="who"><option>Farmer</option><option>Retail shop</option><option>Manufacturer</option><option>School</option><option>Office</option><option>Contractor</option><option>Home owner</option><option>Other</option></select></div>
           <div class="field"><label class="lbl" for="city">Town / village</label><input id="city" placeholder="e.g. Satara, Karad, Wai"></div>
         </div>
+        <div class="field"><label class="lbl" for="email">Email <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="email" type="email" autocomplete="email" placeholder="So we can reply by email"><div class="err">Please enter a valid email or leave it blank.</div></div>
+        <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="field"><label class="lbl" for="msg">Your requirement</label><textarea id="msg" placeholder="e.g. 8 CCTV cameras for my shop, or a website for my dairy brand…"></textarea></div>
         <div class="submit-row">
-          <button type="submit" class="btn wa" data-via="wa"><svg><use href="#i-wa"/></svg> Send on WhatsApp</button>
-          <button type="submit" class="btn btn-dark" data-via="mail"><svg><use href="#i-mail"/></svg> Send by email</button>
+          <button type="submit" class="btn btn-lime" id="sendBtn"><svg><use href="#i-mail"/></svg> Send enquiry</button>
+          <button type="button" class="btn wa" id="waBtn"><svg><use href="#i-wa"/></svg> Or WhatsApp us</button>
         </div>
-        <p class="small">We usually reply within working hours. Your details are used only to respond to your enquiry.</p>
+        <div id="formMsg" role="status" style="display:none;padding:14px 16px;border-radius:12px;font-weight:500"></div>
+        <p class="small">Your enquiry goes straight to info@anamikaenterprise.co.in. We usually reply within working hours, and use your details only to respond to you.</p>
       </form>
     </div>
   </div>
@@ -890,30 +893,45 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('#chips input').forEach(c=>{if(c.value===a.dataset.pick)c.checked=true});
 });
 
-// form → WhatsApp / email
-let via='wa';
-document.querySelectorAll('[data-via]').forEach(b=>b.addEventListener('click',()=>via=b.dataset.via));
-$('#qform').addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=$('#name'), phone=$('#phone'); let ok=true;
-  const nf=name.parentElement, pf=phone.parentElement;
-  nf.classList.toggle('bad',!name.value.trim()); if(!name.value.trim()) ok=false;
+// form → email inbox (Web3Forms) with WhatsApp as an alternative
+const W3F_KEY='01764dbd-3abf-4c40-abd1-ed840889dd91';
+function readForm(){
+  const name=$('#name'), phone=$('#phone'), email=$('#email'); let ok=true;
+  const n=name.value.trim(); name.parentElement.classList.toggle('bad',!n); if(!n) ok=false;
   const digits=phone.value.replace(/\D/g,'').slice(-10);
-  const vp=/^[6-9]\d{9}$/.test(digits); pf.classList.toggle('bad',!vp); if(!vp) ok=false;
-  if(!ok){toast('Please check the highlighted fields');return}
+  const vp=/^[6-9]\d{9}$/.test(digits); phone.parentElement.classList.toggle('bad',!vp); if(!vp) ok=false;
+  const em=email.value.trim(); const ve=!em||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em); email.parentElement.classList.toggle('bad',!ve); if(!ve) ok=false;
+  if(!ok){toast('Please check the highlighted fields');return null}
   const picked=[...document.querySelectorAll('#chips input:checked')].map(c=>c.value);
-  const lines=[
-    'Hello Anamika Enterprise, I would like a free quote.','',
-    `Name: ${name.value.trim()}`,`Mobile: ${digits}`,`I am a: ${$('#who').value}`,
-    $('#city').value.trim()?`Location: ${$('#city').value.trim()}`:null,
-    `Services: ${picked.length?picked.join(', '):'Not sure yet — please advise'}`,
-    $('#msg').value.trim()?`Requirement: ${$('#msg').value.trim()}`:null
-  ].filter(l=>l!==null).join('\n');
-  if(via==='wa') window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(lines)}`,'_blank');
-  else location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Free quote request — '+name.value.trim())}&body=${encodeURIComponent(lines)}`;
-  toast('Opening '+(via==='wa'?'WhatsApp':'your email app')+'…');
+  return {name:n,phone:digits,email:em,who:$('#who').value,city:$('#city').value.trim(),
+    services:picked.length?picked.join(', '):'Not sure yet — please advise',msg:$('#msg').value.trim()};
+}
+function asText(d){return ['Hello Anamika Enterprise, I would like a free quote.','',`Name: ${d.name}`,`Mobile: ${d.phone}`,
+  d.email?`Email: ${d.email}`:null,`I am a: ${d.who}`,d.city?`Location: ${d.city}`:null,`Services: ${d.services}`,
+  d.msg?`Requirement: ${d.msg}`:null].filter(Boolean).join('\n')}
+function showMsg(html,good){const m=$('#formMsg');m.style.display='block';m.style.background=good?'#ecf8e8':'#fff4e5';
+  m.style.border='1px solid '+(good?'#2f8a1f':'#f5a524');m.innerHTML=html}
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#waBtn').addEventListener('click',()=>{const d=readForm();if(!d)return;
+  window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(asText(d))}`,'_blank')});
+$('#qform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('#botcheck').checked) return;
+  const d=readForm(); if(!d) return;
+  const btn=$('#sendBtn'), label=btn.innerHTML; btn.disabled=true; btn.textContent='Sending…';
+  const fallback=`<a href="https://wa.me/${PHONE}?text=${encodeURIComponent(asText(d))}" target="_blank" rel="noopener" style="color:var(--leaf);font-weight:700">WhatsApp</a>, email <b>${EMAIL}</b> or call <b>+91 70204 05129</b>`;
+  try{
+    const res=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({access_key:W3F_KEY,subject:`New website enquiry: ${d.services}`,from_name:'Anamika Enterprise Website',
+        replyto:d.email||undefined,name:d.name,phone:d.phone,email:d.email,customer_type:d.who,location:d.city,services:d.services,message:d.msg||'-'})});
+    const j=await res.json(); if(!j.success) throw new Error(j.message||'failed');
+    showMsg(`✅ Thank you, ${esc(d.name)}! Your enquiry has been sent. We will contact you soon.`,true);
+    $('#qform').reset(); document.querySelectorAll('#chips input').forEach(c=>c.checked=false);
+  }catch(err){
+    showMsg(`Sorry, we couldn't send that just now. Please reach us on ${fallback}.`,false);
+  }finally{btn.disabled=false;btn.innerHTML=label}
 });
-['name','phone'].forEach(id=>$('#'+id).addEventListener('input',e=>e.target.parentElement.classList.remove('bad')));
+['name','phone','email'].forEach(id=>$('#'+id).addEventListener('input',e=>e.target.parentElement.classList.remove('bad')));
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600)}
 
